@@ -38,6 +38,10 @@ If you use this work or build upon these findings in your research, please cite 
 }
 ```
 
+## Declaration of AI-Assisted Work
+
+See [AI Usage Card](AI_USAGE.md) for details.
+
 ## License
 
 This project—including the paper, mathematical framework, and accompanying simulation code—is licensed under the MIT License. See the LICENSE file for details.
