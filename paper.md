@@ -8,7 +8,7 @@
 ## Abstract
 
 In agentic coding, although software quality improves, high frequency software deployments will show greater number of severe failures. These seemingly paradoxical effects will become increasingly visible as agentic software factories become mainstream.
-This paper models the phenomenon and provides a mathematical reference framework for future empirical research. First, by analyzing service disruption intensity, it demonstrates that even when the expected number of bugs per release decreases, the high diversity of modifications ($\delta$) in high-frequency releases drastically shortens the latency time ($W$) until latent bugs take effect. Second, a variance analysis via the Fano factor ($F(t)$) explains why service disruptions manifest as high-variance bursts ($\sigma _{B}^{2}$) rather than evenly spaced events. Third, modeling failure mode diversity via the Coupon Collector's Problem shows that even when per-bug quality is high, the rapid uniform sampling of the set of failure modes probabilistically guarantees that very different types of failures appear in production systems at an accelerated rate. Finally, by deriving a break-even condition, we prove that per-release bugs must decrease disproportionately relative to deployment rates to maintain baseline system reliability.
+This paper models the phenomenon and provides a mathematical reference framework for future empirical research. First, by analyzing service disruption intensity, it demonstrates that even when the expected number of bugs per release decreases, the high diversity of modifications ($\delta$) in high-frequency releases drastically shortens the latency time ($W$) until latent bugs take effect. Second, a variance analysis via the Fano factor ($F(t)$ ) explains why service disruptions manifest as high-variance bursts ($\sigma _{B}^{2}$) rather than evenly spaced events. Third, modeling failure mode diversity via the Coupon Collector's Problem shows that even when per-bug quality is high, the rapid uniform sampling of the set of failure modes probabilistically guarantees that very different types of failures appear in production systems at an accelerated rate. Finally, by deriving a break-even condition, we prove that per-release bugs must decrease disproportionately relative to deployment rates to maintain baseline system reliability.
 
 ---
 ## 1 Introduction
@@ -62,9 +62,11 @@ Three primary components determine the deployment and defect lifecycle:
 * **Modification Diversity Rate** $\delta$: Each release alters system configurations, execution paths, and architectural component interactions. We capture this behavior by $\delta$ as the rate of diverse modifications across the codebase. Coding agents rapidly modify extensive areas of the codebase, substantially increasing diversity ($\delta_{\text{Agent}} \gg \delta_{\text{Classic}}$). Determining the exact value of $\delta_{\text{Agent}}$ requires empirical measurement.
 
 We model the time $W$ until defect activation as an exponentially distributed random variable with trigger rate $\mu$.
+
 $$
 W \sim \text{Exp}(\mu), \quad \text{where } \mu = k \cdot \delta
 $$
+
 The approach emerges from the stochastic nature of the modification diversity rate $\delta$. Each modification carries a small probability $k$ of activating a latent bug, so the trigger conditions for these bugs form a Poisson process with rate $\mu = k \cdot \delta$.
 
 The parameter $k$, which developers must estimate or derive empirically, reflects the architectural coupling and fragility of the software system under development:
@@ -72,9 +74,11 @@ The parameter $k$, which developers must estimate or derive empirically, reflect
     -  High $k$ values indicate a tightly coupled, complex system: Software components share deep, hidden dependencies, meaning even a few changes (low $\delta$) carry a high probability of activating a latent bug's trigger condition..
 
 Consequently, the mean time-to-trigger (MTTT) is inversely proportional to the modification diversity rate:
+
 $$
 \mathbb{E}[W] = \frac{1}{\mu} = \frac{1}{k \cdot \delta}
 $$
+
 As coding agents increase δ, $\mathbb{E}[W]$ shrinks, accelerating the manifestation of underlying defects.
 
 ---
@@ -83,25 +87,33 @@ As coding agents increase δ, $\mathbb{E}[W]$ shrinks, accelerating the manifest
 We now use the stochastic framework to derive the intensity of service disruptions. It explains, why we are experiencing a wave of service disruptions even in organizations where AI-generated tests keep the net inflow of bugs completely constant.
 
 The total count of visible disruptions $N_{\text{Disrupt}}(t)$ up to time $t$ is obtained by filtering the release process $R(t)$ through the activation indicator function. Here, $W_{i,j}$ represents the exponentially distributed time until bug $j$ from release $i$ triggers a defect.
+
 $$
 N_{\text{Disrupt}}(t) = \sum_{i=1}^{R(t)} Y_i(t), \quad \text{with } Y_i(t) = \sum_{j=1}^{B_i} \mathbf{1}_{\{T_i + W_{i,j} \le t\}}
 $$
+
 The activation probability $p(t)$, that is the probability that an arbitrary bug has triggered by time $t$, we evaluate the Cumulative Distribution Function (CDF) of $W$:
+
 $$
 P(W \le t - s) =1-e^{-\mu (t-s)}=1-e^{-k\delta (t-s)}
 $$
+
 By integrating the CDF over all possible release arrival times $s \in [0, t]$, $W_{i,j}$ is marginalized out and replaced by its parameter $\mu = k\delta$ inside the function p(t):
+
 $$
 p(t) = \frac{1}{t} \int_0^t P(W \le t - s) \, ds =  1 - \frac{1 - e^{-k \delta t}}{k \delta t}
 $$
+
 The activation probability $p(t)$ remains governed by the mean time-to-trigger (MTTT) $\mathbb{E}[W] = \frac{1}{k\delta}$.
 * If $\mathbb{E}[W]$ is large (long MTTT, low $\delta$), then $p(t)$ grows very slowly.
 * If $\mathbb{E}[W]$ is small (short MTTT, high $\delta$), then $p(t) → 1$ grows rapidly.
 
 Using the expectation values $\mathbb{E}[R(t)]=\lambda_rt$ and $\mathbb{E}[B_i]=b$, the expected cumulative number of service disruptions is 
+
 $$
 \mathbb{E}[N_{\text{Disrupt}}(t)] = \lambda_r t \cdot b \cdot p(t)
 $$
+
 [Figure 1](#fig-disruptions) presents the results of the accompanying 100-day Monte Carlo simulation[^MCSim]. Under traditional development, expected cumulative service disruptions reach 19.1 after 100 days, whereas agentic coding yields 114.9 over the same period. This substantial increase of roughly $6\times$ is a direct result of both the higher deployment rate and the higher bug activation probability under agentic coding.
 
 <figure id="fig-disruptions">
@@ -114,9 +126,11 @@ Fig. 1. Cumulative service disruptions and variance for tradtional development a
 </figure>
 
 Differentiating the expected cumulative service disruptions $\mathbb{E}[N_{\text{Disrupt}}(t)]$ with respect to $t$ yields the instantaneous serivce disruption intensity $\Lambda_{\text{Disrupt}}(t)$:
+
 $$
 \Lambda_{\text{Disrupt}}(t) = \frac{d}{dt}\mathbb{E}[N_{\text{Disrupt}}(t)] = \lambda_r \cdot b \cdot \left(1 - e^{-k \cdot \delta \cdot t}\right)
 $$
+
 The service disruption intensity identifies two phases of the adoption of agentic coding: early transient phase and a steady state behavior.
 
 ### 3.1 Early Transient Phase Behavior  
@@ -124,17 +138,21 @@ The service disruption intensity identifies two phases of the adoption of agenti
 Since the industry is currently in the early stage of adopting agentic coding, almost every organization is operating inside this transient window, where $t$ is small.
 
 Using a first-order Taylor expansion ($1 - e^{-k\delta t} \approx k\delta t$), the  serivce disruption intensity at an early stage scales as:
+
 $$
 \Lambda_{\text{Disrupt}}(t) \approx (\lambda_r \cdot b) \cdot (k \cdot \delta) \cdot t
 $$
+
 Suppose an organization starts with agentic coding and increases the release velocity by $5\times$ ($\lambda_r \uparrow$), and AI-generated tests improve quality by $5\times$ ($b \downarrow$). Naively, the total bug influx $\lambda_r \cdot b$ has not changed at all. However, since $\delta$ increases as well under agentic coding, MTTT shrinks and all latent bugs that would normally have become effective slowly over months are now triggered in a short time window. The accelerated realization of latent bugs creates an immediate wave of visible disruptions.
 
 ### 3.2 Steady State Behavior
 
 Once an organization has fully integrated agentic coding, it arrives at the steady state. Over an infinite horizon ($t \to \infty$) the behavior converges and the parameter $\delta$ drops out, leaving 
+
 $$
  \Lambda_{\text{Disrupt}}(\infty) = \lambda_r \cdot b
  $$
+
 Suppose an organization increases permanently its release velocity $\lambda _{r}$ by $10\times$ when it has fully integrated agentic coding. However, AI-generated tests only reduce bugs per release $b$ by $3\times$, the steady-state service disruption intensity settles at $3.3\times$ the historical baseline. This means that even after the transient storm of service disruptions, they will remain higher unless test quality $1/b$ scales at least linearly with release velocity $\lambda _{r}$.
 
 ---
@@ -143,12 +161,16 @@ Suppose an organization increases permanently its release velocity $\lambda _{r}
 To explain why disruptions occur in concentrated bursts rather than evenly spaced events, we derive the variance of the the total service disruptions $N_{\text{Disrupt}}(t)$.
 
 Two distinct sources of randomness affect the variance of disruptions: the number of bugs $B_i$ introduced per release and the activation probability $p(t)$ by time $t$. To capture both effects, we model the activated bugs per release as a conditional binomial process $Y_i(t) \mid B_i \sim \text{Bin}(B_i, p(t))$. Applying the Law of Total Variance across both the bug count $B_i$ and the release count $R(t)$ yields the total variance of disruptions in $[0, t]$:
+
 $$
 \text{Var}(N_{\text{Disrupt}}(t)) = \lambda_r t \cdot \left[ b \cdot p(t) + \left(\sigma_B^2 + b^2 - b\right) \cdot p(t)^2 \right]
 $$
+
 A Poisson process always has a variance equal to its mean. When the variance exceeds the mean, the process exhibits overdispersion, which means that events are clustering together in bursts rather than occurring independently. We quantify this clusterig using the Fano Factor $F(t)$, defined as the ratio of variance to the mean. Here, $F(t) \leq 1$ means unclustered, and $F(t) \gt 1$ indicates clustered bursts:
 
-$$F(t) = \frac{\text{Var}(N_{\text{Disrupt}}(t))}{\mathbb{E}[N_{\text{Disrupt}}(t)]} = 1 + \underbrace{\left(\frac{\sigma_B^2}{b} + b - 1\right)}_{\text{Overdispersion } \Phi} \cdot \underbrace{p(t)}_{\text{Bug Activation}}$$
+$$
+F(t) = \frac{\text{Var}(N_{\text{Disrupt}}(t))}{\mathbb{E}[N_{\text{Disrupt}}(t)]} = 1 + \underbrace{\left(\frac{\sigma_B^2}{b} + b - 1\right)}_{\text{Overdispersion } \Phi} \cdot \underbrace{p(t)}_{\text{Bug Activation}}
+$$
 
 This equation shows two multiplicative effects in agentic coding:
 * **Overdispersion** $\Phi>0$: Coding agents generate bugs unevenly, resulting in a bug variance much larger than the mean count, $\sigma_B^2 \gg b$. Releases routinely introduce zero bugs, so that $B_i = 0$ in most cases. However, occasional flawed cross-module changes create tightly coupled clusters of bugs in a single release, resulting in a strongly positive overdispersion term $\Phi > 0$.
@@ -185,9 +207,11 @@ The two development paradigms, traditional development by human developers and a
 ### 5.2 Expected Releases to Trigger $m$ Distinct Failure Modes
 
 Let $N_m$ denote the number of releases required to hit $m$ distinct failure modes ($1 \le m \le M$). Under the uniform sampling $q_r = \frac{1}{M}$ typical of agentic coding, the probability of discovering a new, previously unvisited failure mode after $j$ failures modes have already been hit is $\frac{M - j}{M}$. Summing the expected waiting times across each step yields the harmonic bound: 
+
 $$
 \mathbb{E}[N_m]_{\text{Agent}} = \sum_{j=0}^{m-1} \frac{M}{M - j} = M \left( H_M - H_{M-m} \right) \approx M \cdot \ln\left(\frac{M}{M - m}\right)
 $$ 
+
 where $H_n = \sum_{j=1}^n \frac{1}{j}$ is the $n$-th harmonic number. By contrast, any skewed distribution ($q_r \neq \frac{1}{M}$) strictly increases $\mathbb{E}[N_m]_{\text{Human}}$, because there are only a few high-probability failure modes $q_{i\leq r}$, which will takes an increasing number of releases to expand on more modes $s_{j>r}\in \mathcal{S}$.
 
 ### 5.3 Conclusion on Failure Diversity
@@ -206,16 +230,19 @@ Thus, even when per-bug quality is high, the rapid uniform sampling of the set o
 We derive the break-even condition for permissible bug rates to prevent disruptions from exceeding traditional development baselines over an observation horizon of length $T$.
 
 For agentic coding workflows to maintain equal or higher perceived reliability, the following inequality must hold:
+
 $$
 \mathbb{E}[N_{\text{Disrupt, Agent}}(T)] \le \mathbb{E}[N_{\text{Disrupt, Classic}}(T)]
 $$
 
 Substituting the expectation values with the expressions derived in [Section 3](#service-disruption-intensity) yields:
+
 $$
 \lambda_{r, \text{Agent}} \cdot T \cdot b_{\text{Agent}} \cdot p_{\text{Agent}}(T) \le \lambda_{r, \text{Classic}} \cdot T \cdot b_{\text{Classic}} \cdot p_{\text{Classic}}(T)
 $$
 
 Solving for the bugs per release $b_{\text{Agent}}$ gives the break-even condition:
+
 $$
 b_{\text{Agent}} \le b_{\text{Classic}} \cdot \underbrace{\left(\frac{\lambda_{r, \text{Classic}}}{\lambda_{r, \text{Agent}}}\right)}_{\text{Deployment Rate Penalty}} \cdot \underbrace{\left(\frac{p_{\text{Classic}}(T)}{p_{\text{Agent}}(T)}\right)}_{\text{Bug Activation Penalty}}
 $$
@@ -244,7 +271,9 @@ Fig. 3. Required test quality factor to achieve break-even, where expected servi
 
 Because $\delta_{\text{Agent}} \gg \delta_{\text{Classic}}$, it follows that $p_{\text{Agent}}(T) > p_{\text{Classic}}(T)$ for any finite horizon $T$. Consequently, the bug activation penalty is strictly less than unity:
 
-$$\frac{p_{\text{Classic}}(T)}{p_{\text{Agent}}(T)} < 1$$
+$$
+\frac{p_{\text{Classic}}(T)}{p_{\text{Agent}}(T)} < 1
+$$
 
 This introduces an additional, hidden quality requirement. Even if improved test suites compensate for the deployment rate penalty, meaning $\lambda_{r, \text{Agent}} \cdot b_{\text{Agent}} = \lambda_{r, \text{Classic}} \cdot b_{\text{Classic}}$, the higher activation probability within the same horizon $T$ causes latent bugs to manifest more rapidly, leading to a surge in observed service disruptions.
 
