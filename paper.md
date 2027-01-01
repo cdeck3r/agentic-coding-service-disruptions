@@ -1,5 +1,5 @@
 ﻿
-# The better, the worse: How high Frequency Software Releases Eat Software Quality Improvements
+# The Better, the Worse: How High-Frequency Software Releases Eat Software Quality Improvements
 
 **Author:** Christian Decker 
 **Date:** January 2027 
