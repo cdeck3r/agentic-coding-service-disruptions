@@ -44,7 +44,7 @@ The following table summarizes relevant modeling parameters in the context of cl
 | **Bug Variance ($\sigma_B^2$)** | Low to Moderate (statistically regular) | High ($\uparrow\uparrow$, error clusters or bursts) | Drives variance and Fano factor $F(t) \gg 1$ |
 | **Observed Disruptions** | Stretched over time, sparse | Clustered in time | **Visible waves of service disruptions or outage bursts** |
 
-### Structure
+### 1.4 Structure
 
 The remainder of this paper is organized as follows. [Section 2](#fundamental-stochastic-framework) introduces our stochastic framework for software releases and latent defects. [Section 3](#service-disruption-intensity) analyzes disruption intensity, establishing that high modification diversity $\delta$ shortens the mean time-to-trigger (MTTT). [Section 4](#variance-analysis-and-clustering) examines disruption clustering and bursts via the Fano factor, while [Section 5](#modeling-failure-diversity-via-the-coupon-collectors-problem) models the emergence of distinct failure modes as a Coupon Collector's Problem. [Section 6](#break-even-condition) derives the break-even condition for maintaining baseline reliability. Finally, [Section 7](#consequences-for-agentic-coding) discusses the consequences and engineering guardrails for agentic coding, and [Section 8](#conclusion) concludes the paper.
 
