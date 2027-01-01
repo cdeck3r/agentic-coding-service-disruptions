@@ -10,7 +10,7 @@ This paper models the phenomenon and provides a mathematical reference framework
 
 ## Key Contributions
 
-* **Stochastic Disruption Modeling**: Models software releases and bug activations as a stochastic process, deriving the expected cumulative service disruptions $\mathbb{E}[N_{\text{Disrupt}}(T)]$ as a function of deployment rate ($\lambda_r$), per-release bug count ($b$), and activation probability ($p(T)$).
+* **Stochastic Disruption Modeling**: Models software releases and bug activations as a stochastic process, deriving the expected cumulative service disruptions $\mathbb{E}[N_{\text{Disrupt}}(T)]$ as a function of deployment rate ($\lambda_r$), per-release bug count ($b$), and activation probability ($p(t) $).
 * **Accelerated Bug Activation**: Quantifies how high modification diversity ($\delta$) shortens the mean time-to-trigger ($\mathbb{E}[W] = (k\delta)^{-1}$) of latent bugs, causing a transient surge in service disruptions.
 * **Disruption Bursts (Fano Factor)**: Shows that uneven bug generation across releases ($\sigma_B^2 \gg b$) combined with rapid bug activation produces overdispersion ($F(t) > 1$), resulting in service disruption bursts.
 * **Failure Mode Diversity**: Formulates the emergence of distinct failure modes as a Coupon Collector's Problem, motivates a near-uniform failure distribution ($\mathbf{q}$), and shows how this distribution, combined with higher deployment rates ($\lambda_r$), accelerates the appearance of diverse production failures.
